@@ -18,10 +18,10 @@ export const STREAM_STATUS = {
   url: 'https://painel.sintonizar.tv.br:10102/status-json.xsl',
 };
 
-// Site da rede (tuaradio.com.br) não tem API nem RSS e está atrás de
-// Cloudflare — usa o Firecrawl pra raspar a página de notícias da Alvorada.
+// Site da rede (tuaradio.com.br) não tem API nem RSS — o app lê direto o HTML
+// da página de notícias da emissora (services/news/tuaRadioNewsService.js).
 export const NEWS = {
-  type: 'firecrawl',
+  type: 'tuaradio',
   listingUrl: 'https://www.tuaradio.com.br/Tua-Radio-Alvorada/noticias',
 };
 

@@ -1,5 +1,7 @@
 import { AGRO_NEWS_SOURCES, YAHOO_FINANCE_HEADERS } from '../config.js';
 import { fetchPortal } from './rssService.js';
+import { fetchCoopQuotes } from './coopQuotesService.js';
+import { stationConfig } from '../stations/index.js';
 
 // Mercado agrícola com foco no Rio Grande do Sul.
 //
@@ -8,6 +10,8 @@ import { fetchPortal } from './rssService.js';
 // Agrícolas (HTML) — cada commodity numa tentativa separada, pra uma tabela
 // que mudou de formato derrubar só o seu cartão. Chicago e dólar vêm do Yahoo
 // Finance (mesmo endpoint que as cotações usam). Notícias: Canal Rural.
+// Emissora com cooperativa na config (COOP_QUOTES) usa o preço dela pra soja,
+// milho e trigo.
 
 const QUOTES_BASE = 'https://www.noticiasagricolas.com.br/cotacoes';
 const PAGE_HEADERS = {
@@ -232,6 +236,26 @@ async function buildMilk() {
   };
 }
 
+// ---- Cooperativa da região ------------------------------------------------
+const GRAIN_CARDS = { soja: ['Soja', '🌱'], milho: ['Milho', '🌽'], trigo: ['Trigo', '🌾'] };
+
+// null = a cooperativa não publicou esse grão. Sem variação: o site não informa.
+function buildCoopCard(coop, key, coopName, chicagoQuote) {
+  const [first, ...others] = coop.regions.filter((r) => r.prices[key] != null);
+  if (!first) return null;
+  const [name, icon] = GRAIN_CARDS[key];
+  return {
+    key,
+    name,
+    icon,
+    source: coopName,
+    headline: { label: `${coopName} · ${first.name}`, value: first.prices[key], pct: null, unit: 'R$/sc 60 kg' },
+    rows: others.map((r) => ({ label: r.name, value: r.prices[key], pct: null, unit: 'R$/sc' })),
+    chicago: chicago(chicagoQuote),
+    updated: coop.period ? `${coop.date} · ${coop.period}` : coop.date,
+  };
+}
+
 // ---- Notícias ------------------------------------------------------------
 const RS_MENTION = /\bRS\b|gaúch|rio grande do sul/i;
 
@@ -263,10 +287,21 @@ export async function fetchAgro(previous) {
     fetchYahoo('BRL=X'),
   ]);
 
+  const coopConfig = stationConfig.COOP_QUOTES;
+  const coop = coopConfig ? await fetchCoopQuotes(coopConfig.url).catch(() => null) : null;
+  // Cooperativa primeiro; se o site dela falhar, mantém o último preço dela (com
+  // a data dele) e só cai pra fonte geral quando nunca houve um.
+  const grain = (key, quote, general) => async () => {
+    const card = coop && buildCoopCard(coop, key, coopConfig.name, quote);
+    if (card) return card;
+    const last = coopConfig && previous?.items?.find((it) => it.key === key && it.source === coopConfig.name);
+    return last || general(quote);
+  };
+
   const builders = [
-    ['soja', () => buildSoy(soy)],
-    ['milho', () => buildCorn(corn)],
-    ['trigo', () => buildWheat(wheat)],
+    ['soja', grain('soja', soy, buildSoy)],
+    ['milho', grain('milho', corn, buildCorn)],
+    ['trigo', grain('trigo', wheat, buildWheat)],
     ['arroz', () => buildRice()],
     ['boi', () => buildCattle()],
     ['leite', () => buildMilk()],

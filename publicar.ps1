@@ -97,16 +97,6 @@ if (-not $env:GH_TOKEN) {
     exit 1
 }
 
-# Cacique e Alvorada dependem do Firecrawl pra notícias — a chave vem do .env local
-# (nunca commitado) e é embutida no build. Sem o arquivo, o app empacotado
-# não conseguiria buscar notícias.
-if (($Estacoes -contains "cacique" -or $Estacoes -contains "alvorada") -and -not (Test-Path ".env")) {
-    Write-Host ""
-    Write-Host "ERRO: arquivo .env não encontrado (precisa de MAIN_VITE_FIRECRAWL_API_KEY)." -ForegroundColor Red
-    Read-Host "Pressione Enter para fechar"
-    exit 1
-}
-
 # ── 1. Commit de mudanças pendentes ─────────────────────────────────────────
 Write-Host ""
 Write-Host "Verificando mudanças pendentes..."

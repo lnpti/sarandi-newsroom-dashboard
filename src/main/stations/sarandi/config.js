@@ -32,6 +32,9 @@ export const WEATHER_LAT = -27.94389;
 export const WEATHER_LON = -52.92278;
 export const WEATHER_ALERT_CITY_MATCH = 'Sarandi - RS';
 
+// Soja, milho e trigo do slide Mercado Agrícola vêm da cooperativa da região.
+export const COOP_QUOTES = { name: 'Cotrisal', url: 'https://www.cotrisal.com.br/' };
+
 export const FOOTBALL_TEAMS = [
   { key: 'gremio', name: 'Grêmio', espnId: '6273' },
   { key: 'inter', name: 'Internacional', espnId: '1936' },

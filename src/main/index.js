@@ -10,7 +10,7 @@ import { stationConfig } from './stations/index.js';
 import { fetchStreamStatus as fetchShoutcastStatus } from './services/streamStatus/shoutcast.js';
 import { fetchStreamStatus as fetchIcecastStatus } from './services/streamStatus/icecast.js';
 import { fetchRadioNews as fetchCustomApiNews } from './services/radioNewsService.js';
-import { fetchRadioNews as fetchFirecrawlNews } from './services/news/firecrawlNewsService.js';
+import { fetchRadioNews as fetchTuaRadioNews } from './services/news/tuaRadioNewsService.js';
 import { fetchPortal } from './services/rssService.js';
 import { FEED_SOURCES } from './services/feedSources.js';
 import { fetchRegionalNews } from './services/regionalNewsService.js';
@@ -56,7 +56,7 @@ function fetchStreamStatus() {
 }
 
 function fetchRadioNews() {
-  return stationConfig.NEWS.type === 'firecrawl' ? fetchFirecrawlNews() : fetchCustomApiNews();
+  return stationConfig.NEWS.type === 'tuaradio' ? fetchTuaRadioNews() : fetchCustomApiNews();
 }
 
 function createWindow() {

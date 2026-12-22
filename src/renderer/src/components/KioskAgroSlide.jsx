@@ -78,6 +78,7 @@ export default function KioskAgroSlide({ agro }) {
   const data = agro?.data;
   const items = data?.items || [];
   const news = (data?.news || []).slice(0, 6).map(toNewsStory);
+  const coop = items.find((i) => i.source)?.source;
 
   return (
     <div className="kiosk-slide kiosk-slide--agro">
@@ -113,7 +114,8 @@ export default function KioskAgroSlide({ agro }) {
         )}
 
         <p className="ag-foot">
-          Praças do RS: Notícias Agrícolas · Cepea/Esalq · Chicago (CBOT) via Yahoo Finance · valores de referência
+          {coop ? `Soja, milho e trigo: ${coop} · demais: ` : 'Praças do RS: '}Notícias Agrícolas · Cepea/Esalq · Chicago
+          (CBOT) via Yahoo Finance · valores de referência
         </p>
       </div>
     </div>
